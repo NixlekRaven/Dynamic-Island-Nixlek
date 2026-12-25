@@ -114,7 +114,7 @@ fn set_overlay_position(app: tauri::AppHandle, position: String) -> Result<(), S
 fn set_overlay_expanded(app: tauri::AppHandle, expanded: bool, position: String) -> Result<(), String> {
     use tauri::{Manager, LogicalSize, Size};
     let window = app.get_webview_window("overlay").ok_or_else(|| "Floating island window is unavailable".to_string())?;
-    window.set_size(Size::Logical(LogicalSize::new(420.0, if expanded { 226.0 } else { 96.0 }))).map_err(|error| error.to_string())?;
+    window.set_size(Size::Logical(LogicalSize::new(420.0, if expanded { 162.0 } else { 96.0 }))).map_err(|error| error.to_string())?;
     position_overlay(&window, &position)
 }
 
