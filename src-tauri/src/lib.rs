@@ -62,9 +62,20 @@ mod media {
             .map(|value| value.to_string())
             .unwrap_or_else(|_| "Windows media session".to_string());
 
-        let position = timeline.Position().Duration;
-        let end = timeline.EndTime().Duration;
-        let start = timeline.StartTime().Duration;
+        // The windows crate exposes these timeline accessors as fallible calls.
+        // Keep the UI responsive when a media provider omits timeline data.
+        let position = timeline
+            .Position()
+            .map(|value| value.Duration)
+            .unwrap_or_default();
+        let end = timeline
+            .EndTime()
+            .map(|value| value.Duration)
+            .unwrap_or_default();
+        let start = timeline
+            .StartTime()
+            .map(|value| value.Duration)
+            .unwrap_or_default();
         let position_ms = position.max(0) as u64 / 10_000;
         let duration_ms = end.saturating_sub(start).max(0) as u64 / 10_000;
         let is_playing = playback
