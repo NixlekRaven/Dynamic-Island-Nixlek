@@ -88,14 +88,17 @@ mod media {
         // GSMTC exposes album art as a WinRT stream reference. Read a bounded
         // payload and return a data URL so the webview never needs filesystem access.
         let artwork_url = if let Ok(thumbnail) = properties.Thumbnail() {
-            if let Ok(stream) = thumbnail.OpenReadAsync().and_then(|operation| operation.join()) {
+            if let Ok(stream) = thumbnail
+                .OpenReadAsync()
+                .and_then(|operation| operation.join())
+            {
                 let size = stream.Size().unwrap_or_default().min(5 * 1024 * 1024) as u32;
                 let content_type = stream
                     .ContentType()
                     .ok()
                     .map(|value| value.to_string())
                     .filter(|value| value.starts_with("image/"))
-                    .unwrap_or_else(|_| "image/jpeg".to_string());
+                    .unwrap_or_else(|| "image/jpeg".to_string());
                 if size > 0 {
                     if let Ok(input) = stream.GetInputStreamAt(0) {
                         if let Ok(reader) = DataReader::CreateDataReader(&input) {
