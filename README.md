@@ -26,9 +26,9 @@ Media-session availability varies by player, browser, and playback source. Lyric
 
 ## Current development status
 
-The active branch currently contains the Tauri 2 + Rust + TypeScript application shell, an animated media-island interface, Windows GSMTC session metadata and transport-control integration, previous/play-pause/next controls, and a local preferences dialog for accent and preview alignment. GitHub Actions CI run #25 passed the frontend build, Rust formatting, and Windows native compile check. This confirms the code compiles in the CI environment; media-session behavior and controls still require runtime verification on a Windows device.
+The active branch currently contains the Tauri 2 + Rust + TypeScript application shell, an animated media-island interface, Windows GSMTC session metadata and transport-control integration, previous/play-pause/next controls, a local preferences dialog for accent and preview alignment, and native launch-at-login registration. GitHub Actions CI run #25 passed the frontend build, Rust formatting, and Windows native compile check. This confirms the code compiles in the CI environment; media-session behavior and controls still require runtime verification on a Windows device.
 
-Still outstanding before v0.1: verified Windows media-session compilation and runtime testing, artwork retrieval, a licensed lyrics strategy, native floating-window behavior and positioning, real startup integration, updater and installer validation, automated tests, and complete user documentation. Preferences currently save locally; the alignment selector changes the interface preview only and does not yet reposition a native floating window.
+Still outstanding before v0.1: verified Windows media-session compilation and runtime testing, artwork retrieval, a licensed lyrics strategy, native floating-window behavior and positioning, runtime verification of startup registration, updater and installer validation, automated tests, and complete user documentation. Preferences currently save locally; the alignment selector changes the interface preview only and does not yet reposition a native floating window.
 
 The v0.1 release will not be published until the agreed features are implemented and tested.
 
