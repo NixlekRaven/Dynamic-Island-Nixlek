@@ -196,8 +196,9 @@ fn position_overlay(window: &tauri::WebviewWindow, alignment: &str) -> Result<()
         .ok_or_else(|| "No active display was found".to_string())?;
     let origin = monitor.position();
     let dimensions = monitor.size();
-    let width = 420i32;
-    let margin = 24i32;
+    let scale = monitor.scale_factor();
+    let width = (420.0 * scale).round() as i32;
+    let margin = (24.0 * scale).round() as i32;
     let x = match alignment {
         "top-left" => origin.x + margin,
         "top-right" => origin.x + dimensions.width as i32 - width - margin,
