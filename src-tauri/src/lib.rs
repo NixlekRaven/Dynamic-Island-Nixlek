@@ -17,11 +17,11 @@ pub struct MediaSnapshot {
 mod media {
     use super::MediaSnapshot;
     use base64::Engine;
-    use windows::Storage::Streams::DataReader;
     use windows::Media::Control::{
         GlobalSystemMediaTransportControlsSessionManager as SessionManager,
         GlobalSystemMediaTransportControlsSessionPlaybackStatus as PlaybackStatus,
     };
+    use windows::Storage::Streams::DataReader;
 
     pub async fn snapshot() -> Result<Option<MediaSnapshot>, String> {
         let manager = SessionManager::RequestAsync()
@@ -92,13 +92,17 @@ mod media {
                 let size = stream.Size().unwrap_or_default().min(5 * 1024 * 1024) as u32;
                 let content_type = stream
                     .ContentType()
+                    .ok()
                     .map(|value| value.to_string())
                     .filter(|value| value.starts_with("image/"))
                     .unwrap_or_else(|_| "image/jpeg".to_string());
                 if size > 0 {
                     if let Ok(input) = stream.GetInputStreamAt(0) {
                         if let Ok(reader) = DataReader::CreateDataReader(&input) {
-                            if let Ok(loaded) = reader.LoadAsync(size).and_then(|operation| operation.join()) {
+                            if let Ok(loaded) = reader
+                                .LoadAsync(size)
+                                .and_then(|operation| operation.join())
+                            {
                                 let mut bytes = vec![0; loaded as usize];
                                 if reader.ReadBytes(&mut bytes).is_ok() && !bytes.is_empty() {
                                     Some(format!(
