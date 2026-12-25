@@ -149,6 +149,19 @@ mod media {
 }
 
 #[tauri::command]
+fn set_launch_at_startup(app: tauri::AppHandle, enabled: bool) -> Result<bool, String> {
+    use tauri_plugin_autostart::ManagerExt;
+
+    let manager = app.autolaunch();
+    if enabled {
+        manager.enable().map_err(|error| error.to_string())?;
+    } else {
+        manager.disable().map_err(|error| error.to_string())?;
+    }
+    manager.is_enabled().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
 async fn get_media_snapshot() -> Result<Option<MediaSnapshot>, String> {
     media::snapshot().await
 }
@@ -161,7 +174,8 @@ async fn control_media(action: String) -> Result<bool, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![get_media_snapshot, control_media])
+        .plugin(tauri_plugin_autostart::Builder::new().app_name("Dynamic Island Nixlek").build())
+        .invoke_handler(tauri::generate_handler![get_media_snapshot, control_media, set_launch_at_startup])
         .run(tauri::generate_context!())
         .expect("error while running Dynamic Island Nixlek");
 }
