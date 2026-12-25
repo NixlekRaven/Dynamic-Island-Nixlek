@@ -24,9 +24,13 @@ The planned stack is **Tauri 2 + Rust + TypeScript**. Windows media metadata and
 
 Media-session availability varies by player, browser, and playback source. Lyrics are not universally available through official music APIs; synchronized lyrics will only be enabled through sources whose access and licensing terms permit this use. Spotify and YouTube Music integrations must respect their respective platform policies. The project will document verified compatibility rather than claim universal support prematurely.
 
-## Development status
+## Current development status
 
-The repository has been initialized. Implementation, automated tests, Windows validation, packaging, and release readiness checks are still required before v0.1.
+The active branch currently contains the Tauri 2 + Rust + TypeScript application shell, an animated settings dashboard, Windows GSMTC session metadata and transport-control integration, bounded album-art thumbnail retrieval, previous/play-pause/next controls, native launch-at-login registration, and a separate transparent always-on-top overlay window. The overlay has compact and expanded layouts, live media polling, playback controls, a settings shortcut, and native top-left/top-center/top-right positioning. GitHub Actions has verified the frontend build on the overlay implementation; its Windows Rust formatting and native compile checks are currently running. This confirms only what CI validates; actual window transparency, positioning, media-session behavior, artwork retrieval, and controls still require runtime verification on Windows.
+
+Still outstanding before v0.1: Windows desktop runtime testing for the overlay, media-session metadata, artwork and controls; a licensed lyrics strategy; runtime verification of startup registration and saved positioning; updater and installer validation; automated tests; and complete user documentation. The current alignment setting now calls the native window-positioning command, but its behavior across multiple monitors and display scaling has not yet been tested on a Windows desktop.
+
+The v0.1 release will not be published until the agreed features are implemented and tested.
 
 ## Branding
 
