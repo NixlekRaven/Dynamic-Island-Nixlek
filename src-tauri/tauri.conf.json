@@ -12,7 +12,8 @@
   "app": {
     "windows": [
       {
-        "title": "Dynamic Island Nixlek",
+        "label": "main",
+        "title": "Dynamic Island Nixlek — Settings",
         "width": 900,
         "height": 760,
         "minWidth": 360,
