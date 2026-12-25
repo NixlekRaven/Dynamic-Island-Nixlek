@@ -59,7 +59,7 @@ export function renderApp(root: HTMLElement): void {
       <article><span class="feature-icon">${icon("expand")}</span><div><strong>Make it yours</strong><p>A compact island with room to expand when you need more.</p></div></article>
     </section>
     <footer><span>© 2026 NIXLEK</span><span>BUILT FOR YOUR DESKTOP</span><span class="version">DEVELOPMENT BUILD</span></footer>
-    <div class="settings-backdrop" id="settings-backdrop" hidden><section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="settings-header"><div><span class="settings-kicker">PERSONALIZE YOUR ISLAND</span><h2 id="settings-title">Settings</h2></div><button class="icon-button" id="close-settings" aria-label="Close settings">×</button></div><label class="setting-field">Island alignment<select id="setting-position"><option value="top-center">Centered</option><option value="top-left">Left</option><option value="top-right">Right</option></select></label><label class="setting-field">Accent color<select id="setting-accent"><option value="violet">Electric violet</option><option value="blue">Arctic blue</option><option value="mint">Mint green</option></select></label><p class="settings-note">These preferences are saved on this device. Window positioning will be connected to the native floating island in a later build.</p><div class="settings-footer"><button class="settings-reset" id="reset-settings">Reset</button><button class="settings-save" id="save-settings">Save preferences</button></div></section></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="settings-backdrop" id="settings-backdrop" hidden><section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="settings-header"><div><span class="settings-kicker">PERSONALIZE YOUR ISLAND</span><h2 id="settings-title">Settings</h2></div><button class="icon-button" id="close-settings" aria-label="Close settings">×</button></div><label class="setting-toggle"><span><strong>Launch at Windows startup</strong><small>Start Dynamic Island automatically when you sign in.</small></span><input type="checkbox" id="setting-startup"></label><label class="setting-field">Island alignment<select id="setting-position"><option value="top-center">Centered</option><option value="top-left">Left</option><option value="top-right">Right</option></select></label><label class="setting-field">Accent color<select id="setting-accent"><option value="violet">Electric violet</option><option value="blue">Arctic blue</option><option value="mint">Mint green</option></select></label><p class="settings-note">These preferences are saved on this device. Window positioning will be connected to the native floating island in a later build.</p><div class="settings-footer"><button class="settings-reset" id="reset-settings">Reset</button><button class="settings-save" id="save-settings">Save preferences</button></div></section></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
   `;
 
   const island = root.querySelector<HTMLElement>("#island")!;
@@ -82,6 +82,7 @@ export function renderApp(root: HTMLElement): void {
   const settingsBackdrop = root.querySelector<HTMLElement>("#settings-backdrop")!;
   const positionSelect = root.querySelector<HTMLSelectElement>("#setting-position")!;
   const accentSelect = root.querySelector<HTMLSelectElement>("#setting-accent")!;
+  const startupToggle = root.querySelector<HTMLInputElement>("#setting-startup")!;
   const defaultSettings: AppSettings = { launchAtStartup: false, islandPosition: "top-center", accent: "violet" };
   const readSettings = (): AppSettings => {
     try {
@@ -91,7 +92,8 @@ export function renderApp(root: HTMLElement): void {
       return {
         ...defaultSettings,
         islandPosition: ["top-center", "top-left", "top-right"].includes(parsed.islandPosition ?? "") ? parsed.islandPosition! : defaultSettings.islandPosition,
-        accent: ["violet", "blue", "mint"].includes(parsed.accent ?? "") ? parsed.accent! : defaultSettings.accent
+        accent: ["violet", "blue", "mint"].includes(parsed.accent ?? "") ? parsed.accent! : defaultSettings.accent,
+        launchAtStartup: Boolean(parsed.launchAtStartup)
       };
     } catch {
       return defaultSettings;
@@ -103,12 +105,14 @@ export function renderApp(root: HTMLElement): void {
     root.dataset.accent = settings.accent;
     positionSelect.value = settings.islandPosition;
     accentSelect.value = settings.accent;
+    startupToggle.checked = settings.launchAtStartup;
   };
   const closeSettings = () => { settingsBackdrop.hidden = true; };
   applySettings();
   root.querySelector("#settings")?.addEventListener("click", () => {
     positionSelect.value = settings.islandPosition;
     accentSelect.value = settings.accent;
+    startupToggle.checked = settings.launchAtStartup;
     settingsBackdrop.hidden = false;
   });
   root.querySelector("#close-settings")?.addEventListener("click", closeSettings);
@@ -116,7 +120,8 @@ export function renderApp(root: HTMLElement): void {
     if (event.target === settingsBackdrop) closeSettings();
   });
   root.querySelector("#save-settings")?.addEventListener("click", () => {
-    settings = { ...settings, islandPosition: positionSelect.value as AppSettings["islandPosition"], accent: accentSelect.value as AppSettings["accent"] };
+    settings = { ...settings, islandPosition: positionSelect.value as AppSettings["islandPosition"], accent: accentSelect.value as AppSettings["accent"], launchAtStartup: startupToggle.checked };
+    void invoke<boolean>("set_launch_at_startup", { enabled: settings.launchAtStartup }).catch(error => notify(`Startup setting failed: ${String(error)}`));
     localStorage.setItem("nixlek-dynamic-island-settings", JSON.stringify(settings));
     applySettings();
     closeSettings();
@@ -124,6 +129,7 @@ export function renderApp(root: HTMLElement): void {
   });
   root.querySelector("#reset-settings")?.addEventListener("click", () => {
     settings = defaultSettings;
+    void invoke<boolean>("set_launch_at_startup", { enabled: false }).catch(error => notify(`Could not disable startup: ${String(error)}`));
     localStorage.removeItem("nixlek-dynamic-island-settings");
     applySettings();
     closeSettings();
