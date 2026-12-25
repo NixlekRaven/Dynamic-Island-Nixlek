@@ -6,7 +6,11 @@ const icon = (name: string) => {
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     wave: '<path d="M2 10v4m4-7v10m4-14v18m4-13v8m4-12v16m4-11v6"/>',
     expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
-    settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.9Z"/>'
+    settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.9Z"/>',
+    previous: '<path d="M19 20 9 12l10-8v16ZM5 19V5"/>',
+    next: '<path d="m5 4 10 8-10 8V4Zm14 1v14"/>',
+    play: '<path d="m8 5 12 7-12 7V5Z"/>',
+    pause: '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>'
   };
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name] ?? ""}</svg>`;
 };
@@ -36,6 +40,12 @@ export function renderApp(root: HTMLElement): void {
           <button class="expand-button" id="expand" aria-label="Expand island">${icon("expand")}</button>
         </div>
         <div class="progress-track"><span id="progress"></span></div>
+        <div class="playback-controls" aria-label="Playback controls">
+          <button class="control-button" id="previous" aria-label="Previous track">${icon("previous")}</button>
+          <button class="control-button primary-control" id="toggle-play" aria-label="Play or pause">${icon("play")}</button>
+          <button class="control-button" id="next" aria-label="Next track">${icon("next")}</button>
+          <span class="control-status" id="control-status">Waiting for a media session</span>
+        </div>
         <div class="expanded-content" id="expanded-content">
           <div class="expanded-heading"><span>NOW PLAYING</span><span id="provider">WINDOWS MEDIA SESSION</span></div>
           <div class="empty-lyrics" id="lyrics"><span class="lyrics-orb">${icon("wave")}</span><strong>Your lyrics will appear here</strong><small>Lyrics availability depends on supported providers and licensing.</small></div>
@@ -55,38 +65,76 @@ export function renderApp(root: HTMLElement): void {
   const island = root.querySelector<HTMLElement>("#island")!;
   const expand = root.querySelector<HTMLButtonElement>("#expand")!;
   const toast = root.querySelector<HTMLElement>("#toast")!;
+  const status = root.querySelector<HTMLElement>("#control-status")!;
+  const playButton = root.querySelector<HTMLButtonElement>("#toggle-play")!;
+  let currentSnapshot: MediaSnapshot | null = null;
+
+  const notify = (message: string) => {
+    toast.textContent = message;
+    toast.classList.add("visible");
+    window.setTimeout(() => toast.classList.remove("visible"), 2600);
+  };
+
   expand.addEventListener("click", () => {
     const expanded = island.classList.toggle("expanded");
     expand.setAttribute("aria-label", expanded ? "Collapse island" : "Expand island");
   });
-  root.querySelector("#settings")?.addEventListener("click", () => {
-    toast.textContent = "Settings are being built for the v0.1 release.";
-    toast.classList.add("visible");
-    window.setTimeout(() => toast.classList.remove("visible"), 2600);
-  });
+  root.querySelector("#settings")?.addEventListener("click", () => notify("Settings are being built for the v0.1 release."));
+
+  const runControl = async (action: "previous" | "toggle" | "next") => {
+    try {
+      await invoke<boolean>("control_media", { action });
+      status.textContent = "Playback command sent";
+      window.setTimeout(() => { if (status.textContent === "Playback command sent") status.textContent = ""; }, 1800);
+      await poll();
+    } catch (error) {
+      status.textContent = String(error);
+      notify("Could not control the current media session.");
+    }
+  };
+  root.querySelector("#previous")?.addEventListener("click", () => void runControl("previous"));
+  playButton.addEventListener("click", () => void runControl("toggle"));
+  root.querySelector("#next")?.addEventListener("click", () => void runControl("next"));
 
   const applySnapshot = (snapshot: MediaSnapshot | null) => {
-    if (!snapshot) return;
-    root.querySelector("#track-title")!.textContent = snapshot.title;
-    root.querySelector("#track-artist")!.textContent = snapshot.artist;
+    currentSnapshot = snapshot;
+    if (!snapshot) {
+      root.querySelector("#track-title")!.textContent = "Waiting for music";
+      root.querySelector("#track-artist")!.textContent = "Start playing in a supported app";
+      root.querySelector("#provider")!.textContent = "NO ACTIVE MEDIA SESSION";
+      status.textContent = "Waiting for a media session";
+      playButton.innerHTML = icon("play");
+      root.querySelector("#progress")!.setAttribute("style", "width:0%");
+      root.querySelector("#playing-bars")!.classList.add("paused");
+      return;
+    }
+    root.querySelector("#track-title")!.textContent = snapshot.title || "Unknown track";
+    root.querySelector("#track-artist")!.textContent = [snapshot.artist, snapshot.album].filter(Boolean).join(" • ") || snapshot.source;
     root.querySelector("#provider")!.textContent = snapshot.source.toUpperCase();
     const artwork = root.querySelector<HTMLElement>("#artwork")!;
     if (snapshot.artworkUrl) {
       artwork.style.backgroundImage = `url("${snapshot.artworkUrl}")`;
       artwork.classList.add("has-artwork");
+    } else {
+      artwork.style.backgroundImage = "";
+      artwork.classList.remove("has-artwork");
     }
-    root.querySelector("#progress")!.setAttribute("style", `width:${snapshot.durationMs > 0 ? Math.min(100, snapshot.positionMs / snapshot.durationMs * 100) : 0}%`);
+    const percent = snapshot.durationMs > 0 ? Math.min(100, Math.max(0, snapshot.positionMs / snapshot.durationMs * 100)) : 0;
+    root.querySelector("#progress")!.setAttribute("style", `width:${percent}%`);
     root.querySelector("#playing-bars")!.classList.toggle("paused", !snapshot.isPlaying);
+    playButton.innerHTML = icon(snapshot.isPlaying ? "pause" : "play");
+    playButton.setAttribute("aria-label", snapshot.isPlaying ? "Pause" : "Play");
+    status.textContent = snapshot.isPlaying ? "Now playing" : "Paused";
   };
 
   const poll = async () => {
     try {
       const snapshot = await invoke<MediaSnapshot | null>("get_media_snapshot");
       applySnapshot(snapshot);
-    } catch {
-      // Browser preview has no Tauri bridge; the native app reports media when integration is available.
+    } catch (error) {
+      if (String(error).includes("media")) status.textContent = "Media session unavailable";
     }
   };
   void poll();
-  window.setInterval(() => void poll(), 1200);
+  window.setInterval(() => void poll(), 1500);
 }
