@@ -150,10 +150,7 @@ async fn control_media(action: String) -> Result<bool, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![
-            get_media_snapshot,
-            control_media
-        ])
+        .invoke_handler(tauri::generate_handler![get_media_snapshot, control_media])
         .run(tauri::generate_context!())
         .expect("error while running Dynamic Island Nixlek");
 }
