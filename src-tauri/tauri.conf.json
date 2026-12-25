@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Dynamic Island Nixlek",
+  "version": "0.1.0",
+  "identifier": "com.nixlek.dynamicisland",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Dynamic Island Nixlek",
+        "width": 900,
+        "height": 760,
+        "minWidth": 360,
+        "minHeight": 560,
+        "center": true,
+        "decorations": true,
+        "transparent": false,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost https: data:; style-src 'self' 'unsafe-inline';"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "shortDescription": "A native media island for Windows",
+    "longDescription": "A floating media companion for Windows 10 and Windows 11.",
+    "category": "Utility",
+    "publisher": "NIXLEK"
+  }
+}
