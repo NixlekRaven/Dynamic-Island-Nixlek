@@ -45,9 +45,18 @@ mod media {
             .GetTimelineProperties()
             .map_err(|error| error.to_string())?;
 
-        let title = properties.Title().map(|value| value.to_string()).unwrap_or_default();
-        let artist = properties.Artist().map(|value| value.to_string()).unwrap_or_default();
-        let album = properties.AlbumTitle().map(|value| value.to_string()).unwrap_or_default();
+        let title = properties
+            .Title()
+            .map(|value| value.to_string())
+            .unwrap_or_default();
+        let artist = properties
+            .Artist()
+            .map(|value| value.to_string())
+            .unwrap_or_default();
+        let album = properties
+            .AlbumTitle()
+            .map(|value| value.to_string())
+            .unwrap_or_default();
         let source = session
             .SourceAppUserModelId()
             .map(|value| value.to_string())
@@ -97,7 +106,11 @@ mod media {
                     .and_then(|info| info.PlaybackStatus())
                     .map(|status| status == PlaybackStatus::Playing)
                     .unwrap_or(false);
-                if playing { session.TryPauseAsync() } else { session.TryPlayAsync() }
+                if playing {
+                    session.TryPauseAsync()
+                } else {
+                    session.TryPlayAsync()
+                }
             }
             "next" => session.TrySkipNextAsync(),
             "previous" => session.TrySkipPreviousAsync(),
@@ -137,7 +150,10 @@ async fn control_media(action: String) -> Result<bool, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![get_media_snapshot, control_media])
+        .invoke_handler(tauri::generate_handler![
+            get_media_snapshot,
+            control_media
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Dynamic Island Nixlek");
 }
