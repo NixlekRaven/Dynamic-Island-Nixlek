@@ -103,6 +103,7 @@ export function renderApp(root: HTMLElement): void {
   const applySettings = () => {
     root.dataset.islandPosition = settings.islandPosition;
     root.dataset.accent = settings.accent;
+    void invoke("set_overlay_position", { position: settings.islandPosition }).catch(error => console.warn("Could not position floating island:", error));
     positionSelect.value = settings.islandPosition;
     accentSelect.value = settings.accent;
     startupToggle.checked = settings.launchAtStartup;
