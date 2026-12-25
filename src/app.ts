@@ -109,6 +109,7 @@ export function renderApp(root: HTMLElement): void {
   };
   const closeSettings = () => { settingsBackdrop.hidden = true; };
   applySettings();
+  void invoke<boolean>("set_launch_at_startup", { enabled: settings.launchAtStartup }).catch(error => console.warn("Could not sync startup preference:", error));
   root.querySelector("#settings")?.addEventListener("click", () => {
     positionSelect.value = settings.islandPosition;
     accentSelect.value = settings.accent;
