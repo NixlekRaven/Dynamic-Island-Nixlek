@@ -157,8 +157,12 @@ export function renderApp(root: HTMLElement): void {
       root.querySelector("#track-title")!.textContent = "Waiting for music";
       root.querySelector("#track-artist")!.textContent = "Start playing in a supported app";
       root.querySelector("#provider")!.textContent = "NO ACTIVE MEDIA SESSION";
+      const artwork = root.querySelector<HTMLElement>("#artwork")!;
+      artwork.style.backgroundImage = "";
+      artwork.classList.remove("has-artwork");
       status.textContent = "Waiting for a media session";
       playButton.innerHTML = icon("play");
+      playButton.setAttribute("aria-label", "Play");
       root.querySelector("#progress")!.setAttribute("style", "width:0%");
       root.querySelector("#playing-bars")!.classList.add("paused");
       return;
